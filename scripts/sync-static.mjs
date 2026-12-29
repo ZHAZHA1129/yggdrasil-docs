@@ -111,12 +111,34 @@ function writeJson(filePath, obj) {
 async function main() {
   const cfg = getConfig();
   const { ghBin } = parseCliArgs();
-  const token = process.env.SOURCE_REPO_TOKEN || cfg.token || '';
+  const token = (process.env.SOURCE_REPO_TOKEN || cfg.token || '').trim();
+  const allowFallback = process.env.ALLOW_SNAPSHOT_FALLBACK === '1';
 
   if (!token && !ghBin) {
     console.warn('⚠️ 未偵測到 SOURCE_REPO_TOKEN / GITHUB_TOKEN，略過本次同步（保留現有靜態快照）。');
     process.exit(0);
   }
+
+  try {
+    await runSync(cfg, { token, ghBin });
+  } catch (err) {
+    const hasSnapshot = fs.existsSync(path.join(DATA_DIR, 'status.json'));
+    console.error('❌ 靜態同步失敗：', err.message || err);
+    if (String(err.message || '').includes('404')) {
+      console.error(
+        '💡 請確認 Secrets 中的 SOURCE_REPO_TOKEN 已於 Fine-grained Token 的 Repository access 勾選 ' +
+        `${cfg.owner}/${cfg.repo}，且 Contents 權限為 Read-only。`
+      );
+    }
+    if (allowFallback && hasSnapshot) {
+      console.warn('⚠️ ::warning::SOURCE_REPO_TOKEN 無法存取來源私人專案（404/401），本次 push 暫時沿用已提交的快照繼續部署網頁介面。請檢查 SOURCE_REPO_TOKEN 權限設定。');
+      process.exit(0);
+    }
+    process.exit(1);
+  }
+}
+
+async function runSync(cfg, { token, ghBin }) {
 
   const repoBase = `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
   console.log(`🔄 開始同步 ${cfg.owner}/${cfg.repo} (branch: ${cfg.branch})...`);

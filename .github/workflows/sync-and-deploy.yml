@@ -43,6 +43,7 @@ jobs:
           GITHUB_REPO: yggdrasil-severed-protocol
           GITHUB_BRANCH: main
           SITE_TITLE: 骸樹低語：盧恩協議 · 專案文件與程式碼庫
+          ALLOW_SNAPSHOT_FALLBACK: ${{ github.event_name == 'push' && '1' || '0' }}
         run: node scripts/sync-static.mjs
 
       - name: Setup Pages
