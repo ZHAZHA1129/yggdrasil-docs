@@ -1,0 +1,29 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples (keep .import files so Godot preserves import settings)
+*.export
+
+# Mono-specific ignores (if C# is ever added)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Blender backup files
+*.blend1
+*.blend2
+
+# Large raw AI intermediate dumps (keep cleaned .glb / optimized textures instead)
+raw_ai_exports/
+*.tmp
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

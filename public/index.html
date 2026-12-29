@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>專案文件與程式碼庫 · Live Sync</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Client libraries for Markdown, XSS sanitization, Syntax Highlighting & Mermaid -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <link id="hljs-theme-light" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github.min.css" />
+  <link id="hljs-theme-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github-dark.min.css" disabled />
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (Notion × GitHub) -->
+    <aside id="sidebar" class="sidebar" aria-label="專案導覽">
+      <div class="sidebar-header">
+        <a href="#/" class="brand-link" id="brand-link">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <div class="brand-title" id="repo-title">載入中…</div>
+            <div class="brand-sub">
+              <span class="branch-badge" id="repo-branch">main</span>
+              <span class="visibility-badge" id="repo-visibility" hidden>Private Sync</span>
+            </div>
+          </div>
+        </a>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="關閉側邊欄" title="關閉側邊欄">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Search Trigger -->
+      <div class="sidebar-search-wrap">
+        <button id="open-search-btn" class="search-trigger" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>搜尋文件與檔案…</span>
+          <kbd class="kbd-hint">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="sidebar-tabs" role="tablist" aria-label="檢視模式">
+        <button class="sidebar-tab is-active" data-tab="docs" role="tab" aria-selected="true" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          文件
+          <span class="tab-count" id="docs-count">0</span>
+        </button>
+        <button class="sidebar-tab" data-tab="files" role="tab" aria-selected="false" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          檔案
+          <span class="tab-count" id="files-count">0</span>
+        </button>
+        <button class="sidebar-tab" data-tab="commits" role="tab" aria-selected="false" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>
+          紀錄
+        </button>
+      </nav>
+
+      <!-- Scrollable Navigation Content -->
+      <div class="sidebar-scroll" id="sidebar-scroll">
+        <div id="nav-docs-panel" class="nav-panel"></div>
+        <div id="nav-files-panel" class="nav-panel" hidden></div>
+      </div>
+
+      <!-- Sidebar Footer: Live Sync Info -->
+      <div class="sidebar-footer">
+        <div class="sync-meta">
+          <div class="sync-line">
+            <span class="sync-dot" id="sidebar-sync-dot"></span>
+            <span class="sync-commit" id="sidebar-commit-sha">同步中…</span>
+          </div>
+          <div class="sync-time" id="sidebar-sync-time">自動偵測 GitHub 更新</div>
+        </div>
+        <button id="sync-now-btn" class="icon-btn" type="button" title="立即向 GitHub 檢查最新更新" aria-label="立即同步">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-column">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="icon-btn mobile-only" type="button" aria-label="開啟側邊欄" title="開啟導覽">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <nav id="breadcrumbs" class="breadcrumbs" aria-label="路徑導覽"></nav>
+        </div>
+
+        <div class="topbar-right">
+          <button id="live-status-pill" class="status-pill" type="button" title="點擊立即向 GitHub 同步最新版本">
+            <span class="status-dot"></span>
+            <span id="live-status-text">連線中…</span>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="切換深色／淺色主題" title="切換主題">
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Update Banner (shown when new push detected if auto-refresh deferred, or briefly on sync) -->
+      <div id="update-banner" class="update-banner" hidden>
+        <span id="update-banner-text">偵測到 GitHub 專案有新的提交更新</span>
+        <button id="update-banner-btn" class="btn-sm-primary" type="button">立即載入最新內容</button>
+      </div>
+
+      <!-- Content + Right TOC Grid -->
+      <div class="workspace-body">
+        <main id="content-area" class="content-area" tabindex="-1">
+          <!-- Initial Skeleton -->
+          <div class="loading-state">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line short"></div>
+            <div class="skeleton skeleton-block"></div>
+          </div>
+        </main>
+
+        <!-- Right Sticky Table of Contents -->
+        <aside id="toc-rail" class="toc-rail" aria-label="本頁目錄" hidden>
+          <div class="toc-inner">
+            <div class="toc-heading">本頁目錄</div>
+            <nav id="toc-list" class="toc-list"></nav>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Search Command Palette Modal (Ctrl+K) -->
+  <div id="search-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-label="快速搜尋檔案">
+    <div class="modal-card">
+      <div class="modal-search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" type="text" placeholder="輸入文件名稱、路徑或檔名快速跳轉…" autocomplete="off" spellcheck="false" />
+        <kbd class="kbd-hint">ESC</kbd>
+      </div>
+      <div id="search-results" class="modal-results"></div>
+      <div class="modal-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 切換</span>
+        <span><kbd>Enter</kbd> 開啟</span>
+        <span><kbd>Esc</kbd> 關閉</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

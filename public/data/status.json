@@ -1,0 +1,29 @@
+{
+  "mode": "static",
+  "siteTitle": "骸樹低語：盧恩協議 · 專案文件與程式碼庫",
+  "repo": {
+    "owner": "ZHAZHA1129",
+    "name": "yggdrasil-severed-protocol",
+    "fullName": "ZHAZHA1129/yggdrasil-severed-protocol",
+    "description": "北歐克蘇魯 × 黑暗科幻魔導科技 3D 小型開放世界畢業專題（Godot 4 × 全 AI 製作）",
+    "isPrivate": true,
+    "defaultBranch": "main",
+    "pushedAt": "2026-12-29T13:22:44Z",
+    "updatedAt": "2026-12-29T11:53:09Z",
+    "language": null,
+    "topics": [],
+    "htmlUrl": "https://github.com/ZHAZHA1129/yggdrasil-severed-protocol"
+  },
+  "latestCommit": {
+    "sha": "dd58234be3a3209a880359782da707d38405e10d",
+    "shortSha": "dd58234",
+    "message": "docs: add character/monster/scene, combat/loop/judgement, and UI/VFX/weather/audio/tools blueprints\n\n- Add 07_art_character_monster_scene_blueprint.md (Protagonist, NPCs, civilians, monsters/bosses, 20-piece modular kitbash)\n- Add 08_combat_stats_progression_and_judgement_spec.md (10s core loop, scope cut list, moveset frame data, HP/damage formulas, 3-branch protocol upgrade tree, Hitbox/Hurtbox judgement pipeline)\n- Add 09_ui_vfx_weather_audio_and_core_tools_spec.md (Diegetic HUD & 2D radar minimap, GPU/Shader VFX, polar-night weather cycle, AudioServer 5-bus audio/BGM/SFX/VO, movement/10-layer collision/atomic JSON save/debug overlay)\n- Update README.md and 01_game_design_document.md cross-links and checklists",
+    "headline": "docs: add character/monster/scene, combat/loop/judgement, and UI/VFX/weather/audio/tools blueprints",
+    "authorName": "ZHAZHA1129",
+    "authorLogin": "ZHAZHA1129",
+    "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+    "date": "2026-12-29T13:22:43Z"
+  },
+  "syncedAt": "2026-12-29T13:54:22.646Z",
+  "checkedAt": "2026-12-29T13:54:22.646Z"
+}

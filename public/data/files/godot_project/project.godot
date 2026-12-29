@@ -1,0 +1,31 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Yggdrasil: The Severed Protocol"
+config/description="北歐克蘇魯 × 黑暗科幻魔導科技 3D 小型開放世界畢業專題"
+config/features=PackedStringArray("4.3", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+
+[layer_names]
+
+3d_render/layer_1="Base_World"
+3d_render/layer_2="High_Lucidity_SciFi"
+3d_render/layer_3="High_Resonance_Void"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2

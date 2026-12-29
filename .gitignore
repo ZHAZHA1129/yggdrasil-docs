@@ -1,0 +1,11 @@
+# Environment variables (NEVER commit tokens)
+.env
+.env.local
+.env.*.local
+
+# Runtime & deployment artifacts
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,58 @@
+name: Sync & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # 每 15 分鐘自動向來源專案同步一次最新更新（設定 SOURCE_REPO_TOKEN 後生效）
+  schedule:
+    - cron: '*/15 * * * *'
+  # 支援從來源專案 push 時透過 repository_dispatch 即時觸發
+  repository_dispatch:
+    types: [source-updated]
+  # 支援在 GitHub Actions 頁面手動點擊「Run workflow」立即同步
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout viewer repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync latest docs & code from source repository
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+          GITHUB_OWNER: ZHAZHA1129
+          GITHUB_REPO: yggdrasil-severed-protocol
+          GITHUB_BRANCH: main
+          SITE_TITLE: 骸樹低語：盧恩協議 · 專案文件與程式碼庫
+        run: node scripts/sync-static.mjs
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

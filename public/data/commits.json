@@ -1,0 +1,55 @@
+{
+  "ref": "dd58234be3a3209a880359782da707d38405e10d",
+  "commits": [
+    {
+      "sha": "dd58234be3a3209a880359782da707d38405e10d",
+      "shortSha": "dd58234",
+      "headline": "docs: add character/monster/scene, combat/loop/judgement, and UI/VFX/weather/audio/tools blueprints",
+      "body": "- Add 07_art_character_monster_scene_blueprint.md (Protagonist, NPCs, civilians, monsters/bosses, 20-piece modular kitbash)\n- Add 08_combat_stats_progression_and_judgement_spec.md (10s core loop, scope cut list, moveset frame data, HP/damage formulas, 3-branch protocol upgrade tree, Hitbox/Hurtbox judgement pipeline)\n- Add 09_ui_vfx_weather_audio_and_core_tools_spec.md (Diegetic HUD & 2D radar minimap, GPU/Shader VFX, polar-night weather cycle, AudioServer 5-bus audio/BGM/SFX/VO, movement/10-layer collision/atomic JSON save/debug overlay)\n- Update README.md and 01_game_design_document.md cross-links and checklists",
+      "authorName": "ZHAZHA1129",
+      "authorLogin": "ZHAZHA1129",
+      "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+      "date": "2026-12-29T13:22:43Z"
+    },
+    {
+      "sha": "0d8fde0f1b6e65bd52953fb5191754bf0966b794",
+      "shortSha": "0d8fde0",
+      "headline": "docs: upgrade design and production pipelines to 100% AI-First agentic workflow",
+      "body": "- Refactor 05_design_workflow_and_process.md around Human-as-Director x AI Agents, Spec-as-Prompt closed loop, and AI-Safe Design guardrails\n- Refactor 06_production_pipeline_and_sop.md into full AI-First pipeline (AI Toolchain Matrix, Text-First Godot 4 workflow, headless Blender Python batch cleanup script, FFmpeg audio/video automation)\n- Align 03, 04, and README.md with AI-First roles, micro-module coding rules, and tools/ automation structure",
+      "authorName": "ZHAZHA1129",
+      "authorLogin": "ZHAZHA1129",
+      "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+      "date": "2026-12-29T12:57:44Z"
+    },
+    {
+      "sha": "e817fe8c6cf2c3dd9cddca4c4e1d5d50e71a12c0",
+      "shortSha": "e817fe8",
+      "headline": "docs: expand design specs, design process, AI production SOP, and unify GDD",
+      "body": "- Unify 01_game_design_document.md, 02_story_and_narrative_design.md, and 03_dark_scifi_openworld_godot_plan.md to Dark Sci-Fi x Open-Zone x Godot 4\n- Add 04_system_and_level_design_spec.md (Autoload/FSM, InputMap, Resources, Metrics, 5-Zone Whitebox, Game Feel)\n- Add 05_design_workflow_and_process.md (Stage-Gate workflow, Gym-First validation, 7-step Level Design, Blind Playtest metrics, ADR)\n- Add 06_production_pipeline_and_sop.md (AI Style Bible, Prompt templates, 6 Asset SOPs, Git/naming rules, 60 FPS budget, thesis guide)\n- Update README.md navigation and milestone checklist",
+      "authorName": "ZHAZHA1129",
+      "authorLogin": "ZHAZHA1129",
+      "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+      "date": "2026-12-29T12:24:49Z"
+    },
+    {
+      "sha": "00f3109afdf61570adc719b92752b38727a61200",
+      "shortSha": "00f3109",
+      "headline": "docs & chore: initialize Yggdrasil: The Severed Protocol design docs and Godot 4 skeleton",
+      "body": "",
+      "authorName": "ZHAZHA1129",
+      "authorLogin": "ZHAZHA1129",
+      "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+      "date": "2026-12-29T11:54:42Z"
+    },
+    {
+      "sha": "b6995681e037b1f3704fdc8c8b5e396f35f0be26",
+      "shortSha": "b699568",
+      "headline": "Initial commit",
+      "body": "",
+      "authorName": "ZHAZHA1129",
+      "authorLogin": "ZHAZHA1129",
+      "authorAvatar": "https://avatars.githubusercontent.com/u/288359227?v=4",
+      "date": "2026-12-29T11:53:08Z"
+    }
+  ]
+}

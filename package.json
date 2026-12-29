@@ -1,0 +1,15 @@
+{
+  "name": "yggdrasil-project-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "即時同步 GitHub 專案（支援私人儲存庫）的簡潔文件與程式碼檢視網頁",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "sync:static": "node scripts/sync-static.mjs"
+  }
+}

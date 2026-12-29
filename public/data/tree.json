@@ -1,0 +1,605 @@
+{
+  "ref": "dd58234be3a3209a880359782da707d38405e10d",
+  "truncated": false,
+  "totalFiles": 24,
+  "docs": [
+    {
+      "path": "README.md",
+      "type": "blob",
+      "size": 8839,
+      "sha": "ef7b6528ca5218402fa2cfc2be648319a81d9c07"
+    },
+    {
+      "path": "docs/01_game_design_document.md",
+      "type": "blob",
+      "size": 19407,
+      "sha": "7a1bbff3a83a53e0d09445aa8bea48edcad3f715"
+    },
+    {
+      "path": "docs/02_story_and_narrative_design.md",
+      "type": "blob",
+      "size": 14010,
+      "sha": "b11f07baf2ea416a986c6a8a8a539b5c039d5eaa"
+    },
+    {
+      "path": "docs/03_dark_scifi_openworld_godot_plan.md",
+      "type": "blob",
+      "size": 12442,
+      "sha": "052398fdb98147b123d92753e6a3413bbb30d22d"
+    },
+    {
+      "path": "docs/04_system_and_level_design_spec.md",
+      "type": "blob",
+      "size": 13479,
+      "sha": "b66d022169097fd898143e6048e9a27d5cc3880e"
+    },
+    {
+      "path": "docs/05_design_workflow_and_process.md",
+      "type": "blob",
+      "size": 9727,
+      "sha": "57538b48e91c2f5e07256fbf9a2ecd38cdbeeec4"
+    },
+    {
+      "path": "docs/06_production_pipeline_and_sop.md",
+      "type": "blob",
+      "size": 16139,
+      "sha": "9e6fd7908baaba044dc608aa96277422a62c2bb4"
+    },
+    {
+      "path": "docs/07_art_character_monster_scene_blueprint.md",
+      "type": "blob",
+      "size": 11848,
+      "sha": "f8fb2b5656c2b1cb3906d7909f0b5114059ad7a4"
+    },
+    {
+      "path": "docs/08_combat_stats_progression_and_judgement_spec.md",
+      "type": "blob",
+      "size": 12474,
+      "sha": "8104389b1eab33acf05d2cc061106d6050258dfa"
+    },
+    {
+      "path": "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md",
+      "type": "blob",
+      "size": 13157,
+      "sha": "c860790dfe2edca541ee50b864ded9e54efae41f"
+    }
+  ],
+  "tree": [
+    {
+      "path": ".gitignore",
+      "type": "blob",
+      "size": 472,
+      "sha": "b9360f7733cfafefd16955b3c3a0014be3b43641"
+    },
+    {
+      "path": "README.md",
+      "type": "blob",
+      "size": 8839,
+      "sha": "ef7b6528ca5218402fa2cfc2be648319a81d9c07"
+    },
+    {
+      "path": "docs",
+      "type": "tree",
+      "size": 0,
+      "sha": "93cf49ec0190f839a967ef4a053789e154b45b4e"
+    },
+    {
+      "path": "docs/01_game_design_document.md",
+      "type": "blob",
+      "size": 19407,
+      "sha": "7a1bbff3a83a53e0d09445aa8bea48edcad3f715"
+    },
+    {
+      "path": "docs/02_story_and_narrative_design.md",
+      "type": "blob",
+      "size": 14010,
+      "sha": "b11f07baf2ea416a986c6a8a8a539b5c039d5eaa"
+    },
+    {
+      "path": "docs/03_dark_scifi_openworld_godot_plan.md",
+      "type": "blob",
+      "size": 12442,
+      "sha": "052398fdb98147b123d92753e6a3413bbb30d22d"
+    },
+    {
+      "path": "docs/04_system_and_level_design_spec.md",
+      "type": "blob",
+      "size": 13479,
+      "sha": "b66d022169097fd898143e6048e9a27d5cc3880e"
+    },
+    {
+      "path": "docs/05_design_workflow_and_process.md",
+      "type": "blob",
+      "size": 9727,
+      "sha": "57538b48e91c2f5e07256fbf9a2ecd38cdbeeec4"
+    },
+    {
+      "path": "docs/06_production_pipeline_and_sop.md",
+      "type": "blob",
+      "size": 16139,
+      "sha": "9e6fd7908baaba044dc608aa96277422a62c2bb4"
+    },
+    {
+      "path": "docs/07_art_character_monster_scene_blueprint.md",
+      "type": "blob",
+      "size": 11848,
+      "sha": "f8fb2b5656c2b1cb3906d7909f0b5114059ad7a4"
+    },
+    {
+      "path": "docs/08_combat_stats_progression_and_judgement_spec.md",
+      "type": "blob",
+      "size": 12474,
+      "sha": "8104389b1eab33acf05d2cc061106d6050258dfa"
+    },
+    {
+      "path": "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md",
+      "type": "blob",
+      "size": 13157,
+      "sha": "c860790dfe2edca541ee50b864ded9e54efae41f"
+    },
+    {
+      "path": "godot_project",
+      "type": "tree",
+      "size": 0,
+      "sha": "36c3c8aea84fd965c9ae4bdf126d0e7fcbc24ece"
+    },
+    {
+      "path": "godot_project/assets",
+      "type": "tree",
+      "size": 0,
+      "sha": "7b99a744bf9b9faf5d03eb3664cd2642952e0487"
+    },
+    {
+      "path": "godot_project/assets/audio",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/assets/audio/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/assets/cinematics",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/assets/cinematics/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/assets/models",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/assets/models/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/assets/textures",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/assets/textures/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/project.godot",
+      "type": "blob",
+      "size": 768,
+      "sha": "624432faf5c331114d63934edfd4360ac619db82"
+    },
+    {
+      "path": "godot_project/resources",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/resources/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scenes",
+      "type": "tree",
+      "size": 0,
+      "sha": "6b8c84b0a3a37a2158530601436f9e24af689bc0"
+    },
+    {
+      "path": "godot_project/scenes/enemies",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scenes/enemies/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scenes/player",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scenes/player/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scenes/ui",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scenes/ui/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scenes/world",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scenes/world/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scripts",
+      "type": "tree",
+      "size": 0,
+      "sha": "06fef229384789639c15dfffce8df972d386e68b"
+    },
+    {
+      "path": "godot_project/scripts/combat",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scripts/combat/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/scripts/core",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/scripts/core/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "godot_project/shaders",
+      "type": "tree",
+      "size": 0,
+      "sha": "d564d0bc3dd917926892c55e3706cc116d5b165e"
+    },
+    {
+      "path": "godot_project/shaders/.gitkeep",
+      "type": "blob",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  ],
+  "fileIndex": {
+    ".gitignore": {
+      "path": ".gitignore",
+      "name": ".gitignore",
+      "sha": "b9360f7733cfafefd16955b3c3a0014be3b43641",
+      "size": 472,
+      "ext": "gitignore",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 30
+    },
+    "README.md": {
+      "path": "README.md",
+      "name": "README.md",
+      "sha": "ef7b6528ca5218402fa2cfc2be648319a81d9c07",
+      "size": 8839,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 82
+    },
+    "docs/01_game_design_document.md": {
+      "path": "docs/01_game_design_document.md",
+      "name": "01_game_design_document.md",
+      "sha": "7a1bbff3a83a53e0d09445aa8bea48edcad3f715",
+      "size": 19407,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 173
+    },
+    "docs/02_story_and_narrative_design.md": {
+      "path": "docs/02_story_and_narrative_design.md",
+      "name": "02_story_and_narrative_design.md",
+      "sha": "b11f07baf2ea416a986c6a8a8a539b5c039d5eaa",
+      "size": 14010,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 102
+    },
+    "docs/03_dark_scifi_openworld_godot_plan.md": {
+      "path": "docs/03_dark_scifi_openworld_godot_plan.md",
+      "name": "03_dark_scifi_openworld_godot_plan.md",
+      "sha": "052398fdb98147b123d92753e6a3413bbb30d22d",
+      "size": 12442,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 137
+    },
+    "docs/04_system_and_level_design_spec.md": {
+      "path": "docs/04_system_and_level_design_spec.md",
+      "name": "04_system_and_level_design_spec.md",
+      "sha": "b66d022169097fd898143e6048e9a27d5cc3880e",
+      "size": 13479,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 183
+    },
+    "docs/05_design_workflow_and_process.md": {
+      "path": "docs/05_design_workflow_and_process.md",
+      "name": "05_design_workflow_and_process.md",
+      "sha": "57538b48e91c2f5e07256fbf9a2ecd38cdbeeec4",
+      "size": 9727,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 106
+    },
+    "docs/06_production_pipeline_and_sop.md": {
+      "path": "docs/06_production_pipeline_and_sop.md",
+      "name": "06_production_pipeline_and_sop.md",
+      "sha": "9e6fd7908baaba044dc608aa96277422a62c2bb4",
+      "size": 16139,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 184
+    },
+    "docs/07_art_character_monster_scene_blueprint.md": {
+      "path": "docs/07_art_character_monster_scene_blueprint.md",
+      "name": "07_art_character_monster_scene_blueprint.md",
+      "sha": "f8fb2b5656c2b1cb3906d7909f0b5114059ad7a4",
+      "size": 11848,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 95
+    },
+    "docs/08_combat_stats_progression_and_judgement_spec.md": {
+      "path": "docs/08_combat_stats_progression_and_judgement_spec.md",
+      "name": "08_combat_stats_progression_and_judgement_spec.md",
+      "sha": "8104389b1eab33acf05d2cc061106d6050258dfa",
+      "size": 12474,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 130
+    },
+    "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md": {
+      "path": "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md",
+      "name": "09_ui_vfx_weather_audio_and_core_tools_spec.md",
+      "sha": "c860790dfe2edca541ee50b864ded9e54efae41f",
+      "size": 13157,
+      "ext": "md",
+      "isMarkdown": true,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 162
+    },
+    "godot_project/assets/audio/.gitkeep": {
+      "path": "godot_project/assets/audio/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/assets/cinematics/.gitkeep": {
+      "path": "godot_project/assets/cinematics/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/assets/models/.gitkeep": {
+      "path": "godot_project/assets/models/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/assets/textures/.gitkeep": {
+      "path": "godot_project/assets/textures/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/project.godot": {
+      "path": "godot_project/project.godot",
+      "name": "project.godot",
+      "sha": "624432faf5c331114d63934edfd4360ac619db82",
+      "size": 768,
+      "ext": "godot",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 32
+    },
+    "godot_project/resources/.gitkeep": {
+      "path": "godot_project/resources/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scenes/enemies/.gitkeep": {
+      "path": "godot_project/scenes/enemies/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scenes/player/.gitkeep": {
+      "path": "godot_project/scenes/player/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scenes/ui/.gitkeep": {
+      "path": "godot_project/scenes/ui/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scenes/world/.gitkeep": {
+      "path": "godot_project/scenes/world/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scripts/combat/.gitkeep": {
+      "path": "godot_project/scripts/combat/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/scripts/core/.gitkeep": {
+      "path": "godot_project/scripts/core/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    },
+    "godot_project/shaders/.gitkeep": {
+      "path": "godot_project/shaders/.gitkeep",
+      "name": ".gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "ext": "gitkeep",
+      "isMarkdown": false,
+      "isImage": false,
+      "isBinary": false,
+      "tooLarge": false,
+      "lines": 1
+    }
+  }
+}
