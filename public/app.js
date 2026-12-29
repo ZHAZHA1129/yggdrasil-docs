@@ -828,7 +828,7 @@ async function renderMermaidBlocks(blocks) {
       fontFamily: 'Inter, Noto Sans TC, sans-serif',
       flowchart: {
         htmlLabels: true,
-        useMaxWidth: true,
+        useMaxWidth: false,
         padding: 18,
         nodeSpacing: 44,
         rankSpacing: 52,
@@ -863,7 +863,7 @@ async function renderMermaidBlocks(blocks) {
         // Ensure foreignObject containers have breathing room for CJK font metrics
         const svgEl = node.querySelector('svg');
         if (svgEl) {
-          svgEl.style.maxWidth = '100%';
+          svgEl.style.maxWidth = 'none';
           svgEl.querySelectorAll('foreignObject').forEach((fo) => {
             const w = Number.parseFloat(fo.getAttribute('width') || '0');
             if (w > 0) fo.setAttribute('width', String(Math.ceil(w + 18)));
