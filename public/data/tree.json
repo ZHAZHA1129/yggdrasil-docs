@@ -7,61 +7,71 @@
       "path": "README.md",
       "type": "blob",
       "size": 8839,
-      "sha": "ef7b6528ca5218402fa2cfc2be648319a81d9c07"
+      "sha": "ef7b6528ca5218402fa2cfc2be648319a81d9c07",
+      "title": null
     },
     {
       "path": "docs/01_game_design_document.md",
       "type": "blob",
       "size": 19407,
-      "sha": "7a1bbff3a83a53e0d09445aa8bea48edcad3f715"
+      "sha": "7a1bbff3a83a53e0d09445aa8bea48edcad3f715",
+      "title": "01｜核心遊戲企劃與世界觀設定書：《骸樹低語：盧恩協議》"
     },
     {
       "path": "docs/02_story_and_narrative_design.md",
       "type": "blob",
       "size": 14010,
-      "sha": "b11f07baf2ea416a986c6a8a8a539b5c039d5eaa"
+      "sha": "b11f07baf2ea416a986c6a8a8a539b5c039d5eaa",
+      "title": "02｜劇情架構、開頭動畫與敘事設計書"
     },
     {
       "path": "docs/03_dark_scifi_openworld_godot_plan.md",
       "type": "blob",
       "size": 12442,
-      "sha": "052398fdb98147b123d92753e6a3413bbb30d22d"
+      "sha": "052398fdb98147b123d92753e6a3413bbb30d22d",
+      "title": "03｜黑暗科幻美學 × 小型開放世界規劃 × Godot 4 技術總覽"
     },
     {
       "path": "docs/04_system_and_level_design_spec.md",
       "type": "blob",
       "size": 13479,
-      "sha": "b66d022169097fd898143e6048e9a27d5cc3880e"
+      "sha": "b66d022169097fd898143e6048e9a27d5cc3880e",
+      "title": "04｜系統架構與關卡白模詳細規格書（System & Level Design Spec）"
     },
     {
       "path": "docs/05_design_workflow_and_process.md",
       "type": "blob",
       "size": 9727,
-      "sha": "57538b48e91c2f5e07256fbf9a2ecd38cdbeeec4"
+      "sha": "57538b48e91c2f5e07256fbf9a2ecd38cdbeeec4",
+      "title": "05｜全 AI 協作設計流程規範書（AI-First Design Workflow）"
     },
     {
       "path": "docs/06_production_pipeline_and_sop.md",
       "type": "blob",
       "size": 16139,
-      "sha": "9e6fd7908baaba044dc608aa96277422a62c2bb4"
+      "sha": "9e6fd7908baaba044dc608aa96277422a62c2bb4",
+      "title": "06｜全 AI 驅動製作管線與自動化 SOP（AI-First Production Pipeline）"
     },
     {
       "path": "docs/07_art_character_monster_scene_blueprint.md",
       "type": "blob",
       "size": 11848,
-      "sha": "f8fb2b5656c2b1cb3906d7909f0b5114059ad7a4"
+      "sha": "f8fb2b5656c2b1cb3906d7909f0b5114059ad7a4",
+      "title": "07｜角色（主／配／路人）、怪物與場景製作藍圖"
     },
     {
       "path": "docs/08_combat_stats_progression_and_judgement_spec.md",
       "type": "blob",
       "size": 12474,
-      "sha": "8104389b1eab33acf05d2cc061106d6050258dfa"
+      "sha": "8104389b1eab33acf05d2cc061106d6050258dfa",
+      "title": "08｜核心迴圈範圍控管、攻擊手段、血量數值、加點與判定系統規格書"
     },
     {
       "path": "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md",
       "type": "blob",
       "size": 13157,
-      "sha": "c860790dfe2edca541ee50b864ded9e54efae41f"
+      "sha": "c860790dfe2edca541ee50b864ded9e54efae41f",
+      "title": "09｜UI 與小地圖、遊戲特效、天氣時間、音效音樂與程式邏輯工具藍圖"
     }
   ],
   "tree": [
@@ -323,7 +333,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 30
+      "lines": 30,
+      "title": null
     },
     "README.md": {
       "path": "README.md",
@@ -335,7 +346,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 82
+      "lines": 82,
+      "title": "骸樹低語：盧恩協議（Yggdrasil: The Severed Protocol）"
     },
     "docs/01_game_design_document.md": {
       "path": "docs/01_game_design_document.md",
@@ -347,7 +359,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 173
+      "lines": 173,
+      "title": "01｜核心遊戲企劃與世界觀設定書：《骸樹低語：盧恩協議》"
     },
     "docs/02_story_and_narrative_design.md": {
       "path": "docs/02_story_and_narrative_design.md",
@@ -359,7 +372,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 102
+      "lines": 102,
+      "title": "02｜劇情架構、開頭動畫與敘事設計書"
     },
     "docs/03_dark_scifi_openworld_godot_plan.md": {
       "path": "docs/03_dark_scifi_openworld_godot_plan.md",
@@ -371,7 +385,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 137
+      "lines": 137,
+      "title": "03｜黑暗科幻美學 × 小型開放世界規劃 × Godot 4 技術總覽"
     },
     "docs/04_system_and_level_design_spec.md": {
       "path": "docs/04_system_and_level_design_spec.md",
@@ -383,7 +398,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 183
+      "lines": 183,
+      "title": "04｜系統架構與關卡白模詳細規格書（System & Level Design Spec）"
     },
     "docs/05_design_workflow_and_process.md": {
       "path": "docs/05_design_workflow_and_process.md",
@@ -395,7 +411,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 106
+      "lines": 106,
+      "title": "05｜全 AI 協作設計流程規範書（AI-First Design Workflow）"
     },
     "docs/06_production_pipeline_and_sop.md": {
       "path": "docs/06_production_pipeline_and_sop.md",
@@ -407,7 +424,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 184
+      "lines": 184,
+      "title": "06｜全 AI 驅動製作管線與自動化 SOP（AI-First Production Pipeline）"
     },
     "docs/07_art_character_monster_scene_blueprint.md": {
       "path": "docs/07_art_character_monster_scene_blueprint.md",
@@ -419,7 +437,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 95
+      "lines": 95,
+      "title": "07｜角色（主／配／路人）、怪物與場景製作藍圖"
     },
     "docs/08_combat_stats_progression_and_judgement_spec.md": {
       "path": "docs/08_combat_stats_progression_and_judgement_spec.md",
@@ -431,7 +450,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 130
+      "lines": 130,
+      "title": "08｜核心迴圈範圍控管、攻擊手段、血量數值、加點與判定系統規格書"
     },
     "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md": {
       "path": "docs/09_ui_vfx_weather_audio_and_core_tools_spec.md",
@@ -443,7 +463,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 162
+      "lines": 162,
+      "title": "09｜UI 與小地圖、遊戲特效、天氣時間、音效音樂與程式邏輯工具藍圖"
     },
     "godot_project/assets/audio/.gitkeep": {
       "path": "godot_project/assets/audio/.gitkeep",
@@ -455,7 +476,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/assets/cinematics/.gitkeep": {
       "path": "godot_project/assets/cinematics/.gitkeep",
@@ -467,7 +489,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/assets/models/.gitkeep": {
       "path": "godot_project/assets/models/.gitkeep",
@@ -479,7 +502,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/assets/textures/.gitkeep": {
       "path": "godot_project/assets/textures/.gitkeep",
@@ -491,7 +515,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/project.godot": {
       "path": "godot_project/project.godot",
@@ -503,7 +528,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 32
+      "lines": 32,
+      "title": null
     },
     "godot_project/resources/.gitkeep": {
       "path": "godot_project/resources/.gitkeep",
@@ -515,7 +541,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scenes/enemies/.gitkeep": {
       "path": "godot_project/scenes/enemies/.gitkeep",
@@ -527,7 +554,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scenes/player/.gitkeep": {
       "path": "godot_project/scenes/player/.gitkeep",
@@ -539,7 +567,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scenes/ui/.gitkeep": {
       "path": "godot_project/scenes/ui/.gitkeep",
@@ -551,7 +580,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scenes/world/.gitkeep": {
       "path": "godot_project/scenes/world/.gitkeep",
@@ -563,7 +593,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scripts/combat/.gitkeep": {
       "path": "godot_project/scripts/combat/.gitkeep",
@@ -575,7 +606,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/scripts/core/.gitkeep": {
       "path": "godot_project/scripts/core/.gitkeep",
@@ -587,7 +619,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     },
     "godot_project/shaders/.gitkeep": {
       "path": "godot_project/shaders/.gitkeep",
@@ -599,7 +632,8 @@
       "isImage": false,
       "isBinary": false,
       "tooLarge": false,
-      "lines": 1
+      "lines": 1,
+      "title": null
     }
   }
 }

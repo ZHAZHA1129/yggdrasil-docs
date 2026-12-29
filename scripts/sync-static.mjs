@@ -211,7 +211,18 @@ async function main() {
     fs.writeFileSync(destPath, buf);
 
     const detectedBinary = isBinary || buf.subarray(0, 8000).includes(0);
-    const lines = detectedBinary ? 0 : buf.toString('utf8').split(/\r?\n/).length;
+    const textContent = detectedBinary ? '' : buf.toString('utf8');
+    const lines = detectedBinary ? 0 : textContent.split(/\r?\n/).length;
+    let docTitle = null;
+    if (!detectedBinary && (ext === 'md' || ext === 'markdown')) {
+      const h1Match = textContent.match(/^\s*#\s+(.+)$/m);
+      if (h1Match) {
+        docTitle = h1Match[1]
+          .replace(/[*_`~]/g, '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .trim();
+      }
+    }
 
     fileIndex[blob.path] = {
       path: blob.path,
@@ -224,9 +235,16 @@ async function main() {
       isBinary: detectedBinary,
       tooLarge: false,
       lines,
+      title: docTitle,
     };
     syncedCount++;
   }
+
+  // Attach extracted H1 titles to docs list for instant Chinese sidebar navigation
+  const enrichedDocs = docs.map((d) => ({
+    ...d,
+    title: d.path.toLowerCase() === 'readme.md' ? null : (fileIndex[d.path]?.title || null),
+  }));
 
   // 6. Write status.json, tree.json, commits.json
   const nowIso = new Date().toISOString();
@@ -265,7 +283,7 @@ async function main() {
     ref: sha,
     truncated: Boolean(treeRes.truncated),
     totalFiles: blobs.length,
-    docs,
+    docs: enrichedDocs,
     tree: items,
     fileIndex,
   });

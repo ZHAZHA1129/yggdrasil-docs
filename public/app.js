@@ -152,6 +152,12 @@ function showToast(msg) {
 
 function humanizeDocName(filePath) {
   if (state.docTitleCache.has(filePath)) return state.docTitleCache.get(filePath);
+  const indexedTitle =
+    state.tree?.docs?.find((d) => d.path === filePath)?.title ||
+    state.tree?.fileIndex?.[filePath]?.title;
+  if (indexedTitle && filePath.toLowerCase() !== 'readme.md') {
+    return indexedTitle;
+  }
   const name = filePath.split('/').pop() || filePath;
   if (name.toLowerCase() === 'readme.md') return '專案總覽 (README)';
   const base = name.replace(/\.md$/i, '');
@@ -688,12 +694,60 @@ function enhanceMarkdownDom(container, filePath) {
     if (lang === 'mermaid') {
       const wrap = document.createElement('div');
       wrap.className = 'mermaid-wrap';
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = `
+        <span>Mermaid 圖表</span>
+        <div class="mermaid-controls">
+          <button class="mermaid-btn" type="button" data-zoom="out" title="縮小">－</button>
+          <button class="mermaid-btn" type="button" data-zoom="reset" title="重設縮放">100%</button>
+          <button class="mermaid-btn" type="button" data-zoom="in" title="放大">＋</button>
+          <button class="mermaid-btn" type="button" data-zoom="expand" title="全螢幕檢視">展開</button>
+        </div>
+      `;
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+
+      const stage = document.createElement('div');
+      stage.className = 'mermaid-stage';
+
       const inner = document.createElement('div');
       inner.className = 'mermaid';
       inner.textContent = rawCode;
       inner.dataset.mermaidSource = rawCode;
-      wrap.appendChild(inner);
+
+      stage.appendChild(inner);
+      viewport.appendChild(stage);
+      wrap.appendChild(toolbar);
+      wrap.appendChild(viewport);
       pre.replaceWith(wrap);
+
+      let zoom = 1;
+      const resetBtn = toolbar.querySelector('[data-zoom="reset"]');
+      const expandBtn = toolbar.querySelector('[data-zoom="expand"]');
+      const applyZoom = () => {
+        stage.style.transform = zoom === 1 ? '' : `scale(${zoom})`;
+        resetBtn.textContent = `${Math.round(zoom * 100)}%`;
+      };
+      toolbar.querySelector('[data-zoom="in"]').addEventListener('click', () => {
+        zoom = Math.min(2.4, +(zoom + 0.2).toFixed(2));
+        applyZoom();
+      });
+      toolbar.querySelector('[data-zoom="out"]').addEventListener('click', () => {
+        zoom = Math.max(0.5, +(zoom - 0.2).toFixed(2));
+        applyZoom();
+      });
+      resetBtn.addEventListener('click', () => {
+        zoom = 1;
+        applyZoom();
+      });
+      expandBtn.addEventListener('click', () => {
+        const fs = wrap.classList.toggle('is-fullscreen');
+        expandBtn.textContent = fs ? '關閉全螢幕' : '展開';
+      });
+
       mermaidBlocks.push(inner);
       return;
     }
@@ -752,24 +806,71 @@ function enhanceMarkdownDom(container, filePath) {
   buildTableOfContents(container);
 }
 
+function sanitizeMermaidSource(src) {
+  // Prevent Mermaid v11's markdown-in-labels parser from treating "1. ", "2. ", "- "
+  // inside node/edge labels as Markdown lists ("Unsupported markdown: list").
+  // Inserting a zero-width space (\u200B) keeps visual text identical without breaking Markdown.
+  return String(src || '')
+    .replace(/(["|]\s*)(\d+)\.(\s+)/g, '$1$2\u200B.$3')
+    .replace(/(<br\s*\/?>\s*)(\d+)\.(\s+)/gi, '$1$2\u200B.$3')
+    .replace(/(["|]\s*)([-*+])(\s+)/g, '$1$2\u200B$3')
+    .replace(/(<br\s*\/?>\s*)([-*+])(\s+)/gi, '$1$2\u200B$3');
+}
+
 async function renderMermaidBlocks(blocks) {
   if (!window.mermaid || !blocks.length) return;
   try {
+    const isDark = getTheme() === 'dark';
     window.mermaid.initialize({
       startOnLoad: false,
-      theme: getTheme() === 'dark' ? 'dark' : 'neutral',
-      securityLevel: 'strict',
+      theme: isDark ? 'dark' : 'neutral',
+      securityLevel: 'loose',
       fontFamily: 'Inter, Noto Sans TC, sans-serif',
+      flowchart: {
+        htmlLabels: true,
+        useMaxWidth: true,
+        padding: 18,
+        nodeSpacing: 44,
+        rankSpacing: 52,
+        wrappingWidth: 320,
+      },
+      themeVariables: isDark
+        ? {
+            fontSize: '14px',
+            primaryColor: '#1f2631',
+            primaryTextColor: '#e6edf3',
+            primaryBorderColor: '#4a5568',
+            lineColor: '#8b949e',
+            edgeLabelBackground: '#161b22',
+          }
+        : {
+            fontSize: '14px',
+            primaryColor: '#ffffff',
+            primaryTextColor: '#1f2328',
+            primaryBorderColor: '#c9d1d9',
+            lineColor: '#59636e',
+            edgeLabelBackground: '#f7f8fa',
+          },
     });
     for (let i = 0; i < blocks.length; i++) {
       const node = blocks[i];
-      const src = node.dataset.mermaidSource || node.textContent;
+      const rawSrc = node.dataset.mermaidSource || node.textContent;
+      const safeSrc = sanitizeMermaidSource(rawSrc);
       const id = `mermaid-${Date.now()}-${i}`;
       try {
-        const { svg } = await window.mermaid.render(id, src);
+        const { svg } = await window.mermaid.render(id, safeSrc);
         node.innerHTML = svg;
+        // Ensure foreignObject containers have breathing room for CJK font metrics
+        const svgEl = node.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.maxWidth = '100%';
+          svgEl.querySelectorAll('foreignObject').forEach((fo) => {
+            const w = Number.parseFloat(fo.getAttribute('width') || '0');
+            if (w > 0) fo.setAttribute('width', String(Math.ceil(w + 18)));
+          });
+        }
       } catch {
-        node.innerHTML = `<pre style="text-align:left;font-size:12px;margin:0">${escapeHtml(src)}</pre>`;
+        node.innerHTML = `<pre style="text-align:left;font-size:12px;margin:0">${escapeHtml(rawSrc)}</pre>`;
       }
     }
   } catch { /* ignore */ }
@@ -1436,8 +1537,17 @@ function bindEvents() {
       e.preventDefault();
       if (state.searchOpen) closeSearchModal();
       else openSearchModal();
-    } else if (e.key === 'Escape' && state.searchOpen) {
-      closeSearchModal();
+    } else if (e.key === 'Escape') {
+      if (state.searchOpen) {
+        closeSearchModal();
+      } else {
+        const fsWrap = document.querySelector('.mermaid-wrap.is-fullscreen');
+        if (fsWrap) {
+          fsWrap.classList.remove('is-fullscreen');
+          const btn = fsWrap.querySelector('[data-zoom="expand"]');
+          if (btn) btn.textContent = '展開';
+        }
+      }
     }
   });
 
