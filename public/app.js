@@ -133,18 +133,6 @@ function formatCount(n) {
   return String(n);
 }
 
-function downloadTextFile(filename, content) {
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function showToast(msg) {
   el.toast.textContent = msg;
   el.toast.hidden = false;
@@ -1127,8 +1115,6 @@ function renderDocumentView(file) {
       `
       : '';
 
-  const downloadUrl = getRawFileUrl(file.path, { download: true });
-
   const pagerHtml =
     prevDoc || nextDoc
       ? `
@@ -1166,7 +1152,6 @@ function renderDocumentView(file) {
             ${state.rawMarkdownMode ? '閱讀模式' : '原始碼'}
           </button>
           <button class="action-btn" id="copy-doc-link-btn" type="button">複製連結</button>
-          <button class="action-btn" id="download-doc-btn" type="button">下載</button>
         </div>
       </div>
       ${state.rawMarkdownMode ? '' : progressHtml}
@@ -1189,11 +1174,6 @@ function renderDocumentView(file) {
     }
   });
 
-  document.getElementById('download-doc-btn')?.addEventListener('click', () => {
-    downloadTextFile(file.name, file.content || '');
-    showToast(`已下載 ${file.name}`);
-  });
-
   const mdRoot = document.getElementById('markdown-root');
   if (state.rawMarkdownMode) {
     el.tocRail.hidden = true;
@@ -1214,7 +1194,6 @@ function renderDocumentView(file) {
 
 function renderCodeCardInto(target, file) {
   const rawUrl = getRawFileUrl(file.path, { download: false });
-  const downloadUrl = getRawFileUrl(file.path, { download: true });
 
   if (file.isImage) {
     target.innerHTML = `
@@ -1226,7 +1205,6 @@ function renderCodeCardInto(target, file) {
           </div>
           <div class="doc-actions">
             <a class="action-btn" href="${rawUrl}" target="_blank" rel="noopener">新分頁檢視</a>
-            <a class="action-btn" href="${downloadUrl}" download="${escapeHtml(file.name)}">下載圖片</a>
           </div>
         </div>
         <div class="binary-preview">
@@ -1239,7 +1217,7 @@ function renderCodeCardInto(target, file) {
 
   const isModel = Boolean(file.isModel || /\.(glb|gltf)$/i.test(file.path || ''));
   if (isModel && !file.tooLarge) {
-    renderModelViewerInto(target, file, rawUrl, downloadUrl);
+    renderModelViewerInto(target, file, rawUrl);
     return;
   }
 
@@ -1251,13 +1229,9 @@ function renderCodeCardInto(target, file) {
             <span class="code-card-filename">${escapeHtml(file.name)}</span>
             <span>${formatBytes(file.size)}</span>
           </div>
-          <div class="doc-actions">
-            <a class="action-btn" href="${downloadUrl}" download="${escapeHtml(file.name)}">下載檔案</a>
-          </div>
         </div>
         <div class="binary-preview">
-          <p>${file.tooLarge ? '此檔案容量較大，不支援網頁預覽。' : '此檔案為二進位資源檔（例如 3D 模型、音訊或壓縮檔）。'}</p>
-          <a class="btn-sm-primary" href="${downloadUrl}" download="${escapeHtml(file.name)}" style="display:inline-block;padding:8px 16px;text-decoration:none">下載 ${escapeHtml(file.name)}</a>
+          <p>${file.tooLarge ? '此檔案容量較大，暫不支援網頁線上預覽。' : '此檔案為二進位資源檔，僅供專案內部使用，不提供網頁線上預覽。'}</p>
         </div>
       </div>
     `;
@@ -1298,7 +1272,6 @@ function renderCodeCardInto(target, file) {
         </div>
         <div class="doc-actions">
           <button class="action-btn" id="copy-raw-code-btn" type="button">複製程式碼</button>
-          <button class="action-btn" id="download-raw-code-btn" type="button">下載</button>
         </div>
       </div>
       <div class="code-scroll">
@@ -1315,14 +1288,9 @@ function renderCodeCardInto(target, file) {
       showToast('複製失敗');
     }
   });
-
-  document.getElementById('download-raw-code-btn')?.addEventListener('click', () => {
-    downloadTextFile(file.name, file.content);
-    showToast(`已下載 ${file.name}`);
-  });
 }
 
-function renderModelViewerInto(target, file, rawUrl, downloadUrl) {
+function renderModelViewerInto(target, file, rawUrl) {
   const models = getRepoModels();
   const idx = models.findIndex((m) => m.path === file.path);
   const prevModel = idx > 0 ? models[idx - 1] : null;
@@ -1365,7 +1333,6 @@ function renderModelViewerInto(target, file, rawUrl, downloadUrl) {
         <div class="doc-actions">
           <button class="action-btn" id="open-models-list-btn" type="button">3D 總覽</button>
           <button class="action-btn" id="copy-model-link-btn" type="button">複製連結</button>
-          <a class="action-btn" href="${downloadUrl}" download="${escapeHtml(file.name)}">下載 .glb</a>
         </div>
       </div>
 
@@ -1438,7 +1405,7 @@ function renderModelViewerInto(target, file, rawUrl, downloadUrl) {
         setTimeout(() => { if (overlay) overlay.hidden = true; }, 260);
       });
       mv.addEventListener('error', () => {
-        if (loadingText) loadingText.textContent = '3D 模型載入失敗，請改用右上角下載檢視。';
+        if (loadingText) loadingText.textContent = '3D 模型載入失敗，請重新整理後再試。';
       });
     })
     .catch((err) => {
