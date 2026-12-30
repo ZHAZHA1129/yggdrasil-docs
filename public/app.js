@@ -29,9 +29,13 @@ const el = {
   repoTitle: document.getElementById('repo-title'),
   repoBranch: document.getElementById('repo-branch'),
   repoVisibility: document.getElementById('repo-visibility'),
+  sidebarTabs: document.getElementById('sidebar-tabs'),
+  tabModelsBtn: document.getElementById('tab-models-btn'),
   docsCount: document.getElementById('docs-count'),
+  modelsCount: document.getElementById('models-count'),
   filesCount: document.getElementById('files-count'),
   navDocs: document.getElementById('nav-docs-panel'),
+  navModels: document.getElementById('nav-models-panel'),
   navFiles: document.getElementById('nav-files-panel'),
   sidebarSyncDot: document.getElementById('sidebar-sync-dot'),
   sidebarCommitSha: document.getElementById('sidebar-commit-sha'),
@@ -343,6 +347,50 @@ async function fetchFile(filePath, ref, force = false) {
   return apiGet(`/api/file?path=${encodeURIComponent(filePath)}${refQuery}${forceQuery}`);
 }
 
+/* ---------- Lazy Loader for @google/model-viewer (3D .glb/.gltf) ---------- */
+let modelViewerPromise = null;
+function ensureModelViewerLoaded() {
+  if (window.customElements?.get('model-viewer')) {
+    return Promise.resolve();
+  }
+  if (!modelViewerPromise) {
+    modelViewerPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+      script.onload = () => resolve();
+      script.onerror = () => {
+        modelViewerPromise = null;
+        reject(new Error('無法載入 3D 檢視器元件（model-viewer）'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return modelViewerPromise;
+}
+
+function getRepoModels() {
+  return (state.tree?.tree || [])
+    .filter((item) => item.type === 'blob' && /\.(glb|gltf)$/i.test(item.path))
+    .sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
+}
+
+function getModelCategory(filePath) {
+  const parts = filePath.split('/');
+  if (parts.length >= 3) return parts[parts.length - 2];
+  if (parts.length === 2) return parts[0];
+  return 'Models';
+}
+
+function humanizeModelName(filePath) {
+  const base = (filePath.split('/').pop() || filePath)
+    .replace(/\.(glb|gltf)$/i, '')
+    .replace(/^(sm|sk|bp|chr|prop|env|wpn)[_-]/i, '');
+  return base
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 /* ---------- Routing (Hash-based for universal static + serverless compatibility) ---------- */
 function parseHashRoute() {
   const raw = window.location.hash.replace(/^#/, '');
@@ -351,6 +399,9 @@ function parseHashRoute() {
   }
   if (raw === '/commits') {
     return { kind: 'commits', path: '' };
+  }
+  if (raw === '/models') {
+    return { kind: 'models', path: '' };
   }
   if (raw.startsWith('/file/')) {
     const decoded = decodeURIComponent(raw.slice('/file/'.length));
@@ -377,6 +428,8 @@ function navigateTo(kind, filePath = '') {
   state.rawMarkdownMode = false;
   if (kind === 'commits') {
     window.location.hash = '#/commits';
+  } else if (kind === 'models') {
+    window.location.hash = '#/models';
   } else if (kind === 'file') {
     window.location.hash = `#/file/${encodeURIComponent(filePath)}`;
   } else {
@@ -395,12 +448,101 @@ function setActiveTab(tab) {
 
   if (tab === 'commits') {
     el.navDocs.hidden = false;
+    el.navModels.hidden = true;
     el.navFiles.hidden = true;
     navigateTo('commits');
+  } else if (tab === 'models') {
+    el.navDocs.hidden = true;
+    el.navModels.hidden = false;
+    el.navFiles.hidden = true;
+    if (state.route.kind !== 'models' && !/\.(glb|gltf)$/i.test(state.route.path || '')) {
+      navigateTo('models');
+    }
   } else {
     el.navDocs.hidden = tab !== 'docs';
+    el.navModels.hidden = true;
     el.navFiles.hidden = tab !== 'files';
   }
+}
+
+function syncSidebarTabToRoute(route) {
+  if (route.kind === 'commits') {
+    state.activeTab = 'commits';
+  } else if (route.kind === 'models' || (route.kind === 'file' && /\.(glb|gltf)$/i.test(route.path || ''))) {
+    state.activeTab = 'models';
+  } else if (state.activeTab === 'commits' || state.activeTab === 'models') {
+    state.activeTab = route.kind === 'doc' ? 'docs' : 'files';
+  }
+  document.querySelectorAll('.sidebar-tab').forEach((b) => {
+    const active = b.dataset.tab === state.activeTab;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  el.navDocs.hidden = state.activeTab !== 'docs' && state.activeTab !== 'commits';
+  el.navModels.hidden = state.activeTab !== 'models';
+  el.navFiles.hidden = state.activeTab !== 'files';
+}
+
+function renderModelsNav() {
+  const models = getRepoModels();
+  const hasModels = models.length > 0;
+  el.tabModelsBtn.hidden = !hasModels;
+  el.sidebarTabs.classList.toggle('has-models', hasModels);
+  el.modelsCount.textContent = formatCount(models.length);
+
+  if (!hasModels) {
+    el.navModels.innerHTML = '';
+    return;
+  }
+
+  const groups = new Map();
+  for (const m of models) {
+    const cat = getModelCategory(m.path);
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(m);
+  }
+
+  const galleryActive = state.route.kind === 'models';
+  const headerBtn = `
+    <button class="nav-item ${galleryActive ? 'is-active' : ''}" type="button" data-open-models-gallery>
+      <span class="nav-item-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </span>
+      <span class="nav-item-text">所有 3D 模型總覽</span>
+      <span class="nav-item-badge">${models.length}</span>
+    </button>
+  `;
+
+  const sectionsHtml = Array.from(groups.entries())
+    .map(
+      ([cat, list]) => `
+      <div class="nav-section-label">${escapeHtml(cat)} (${list.length})</div>
+      ${list
+        .map((m) => {
+          const active = state.route.kind === 'file' && state.route.path === m.path;
+          return `
+            <button class="nav-item ${active ? 'is-active' : ''}" type="button" data-model-path="${escapeHtml(m.path)}" title="${escapeHtml(m.path)}">
+              <span class="nav-item-icon">
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+              </span>
+              <span class="nav-item-text">${escapeHtml(humanizeModelName(m.path))}</span>
+              <span class="nav-item-badge">${formatBytes(m.size)}</span>
+            </button>
+          `;
+        })
+        .join('')}
+    `
+    )
+    .join('');
+
+  el.navModels.innerHTML = headerBtn + sectionsHtml;
+
+  el.navModels.querySelector('[data-open-models-gallery]')?.addEventListener('click', () => {
+    navigateTo('models');
+  });
+  el.navModels.querySelectorAll('[data-model-path]').forEach((btn) => {
+    btn.addEventListener('click', () => navigateTo('file', btn.dataset.modelPath));
+  });
 }
 
 function renderDocsNav() {
@@ -550,6 +692,12 @@ function updateBreadcrumbs() {
       <button class="crumb-btn" type="button" data-crumb-home>${escapeHtml(repoName)}</button>
       <span class="crumb-sep">/</span>
       <span class="crumb-current">更新紀錄 (Commits)</span>
+    `;
+  } else if (state.route.kind === 'models') {
+    el.breadcrumbs.innerHTML = `
+      <button class="crumb-btn" type="button" data-crumb-home>${escapeHtml(repoName)}</button>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-current">3D 模型檢視庫</span>
     `;
   } else {
     const parts = (state.route.path || '').split('/').filter(Boolean);
@@ -1089,6 +1237,12 @@ function renderCodeCardInto(target, file) {
     return;
   }
 
+  const isModel = Boolean(file.isModel || /\.(glb|gltf)$/i.test(file.path || ''));
+  if (isModel && !file.tooLarge) {
+    renderModelViewerInto(target, file, rawUrl, downloadUrl);
+    return;
+  }
+
   if (file.isBinary || file.tooLarge || file.content === null) {
     target.innerHTML = `
       <div class="code-card">
@@ -1165,6 +1319,250 @@ function renderCodeCardInto(target, file) {
   document.getElementById('download-raw-code-btn')?.addEventListener('click', () => {
     downloadTextFile(file.name, file.content);
     showToast(`已下載 ${file.name}`);
+  });
+}
+
+function renderModelViewerInto(target, file, rawUrl, downloadUrl) {
+  const models = getRepoModels();
+  const idx = models.findIndex((m) => m.path === file.path);
+  const prevModel = idx > 0 ? models[idx - 1] : null;
+  const nextModel = idx >= 0 && idx < models.length - 1 ? models[idx + 1] : null;
+  const category = getModelCategory(file.path);
+
+  const pagerHtml =
+    prevModel || nextModel
+      ? `
+        <div class="doc-pager" style="margin-top:24px;padding-top:20px">
+          ${
+            prevModel
+              ? `<a class="pager-card" href="#/file/${encodeURIComponent(prevModel.path)}">
+                   <span class="pager-label">← 上一個 3D 模型</span>
+                   <span class="pager-title">${escapeHtml(humanizeModelName(prevModel.path))}</span>
+                 </a>`
+              : '<div></div>'
+          }
+          ${
+            nextModel
+              ? `<a class="pager-card is-next" href="#/file/${encodeURIComponent(nextModel.path)}">
+                   <span class="pager-label">下一個 3D 模型 →</span>
+                   <span class="pager-title">${escapeHtml(humanizeModelName(nextModel.path))}</span>
+                 </a>`
+              : ''
+          }
+        </div>
+      `
+      : '';
+
+  target.innerHTML = `
+    <div class="model-viewer-card" id="model-viewer-card">
+      <div class="code-card-header">
+        <div class="code-card-info">
+          <span class="code-card-filename">${escapeHtml(humanizeModelName(file.path))}</span>
+          <span class="meta-pill">${escapeHtml(category)}</span>
+          <span class="meta-pill">${escapeHtml(file.name)}</span>
+          <span class="meta-pill">${formatBytes(file.size)}</span>
+        </div>
+        <div class="doc-actions">
+          <button class="action-btn" id="open-models-list-btn" type="button">3D 總覽</button>
+          <button class="action-btn" id="copy-model-link-btn" type="button">複製連結</button>
+          <a class="action-btn" href="${downloadUrl}" download="${escapeHtml(file.name)}">下載 .glb</a>
+        </div>
+      </div>
+
+      <div class="model-stage-wrap" id="model-stage-wrap" data-backdrop="dark">
+        <div class="model-loading-overlay" id="model-loading-overlay">
+          <span id="model-loading-text">正在載入 3D 模型…</span>
+          <div class="model-progress-track">
+            <div class="model-progress-fill" id="model-progress-fill"></div>
+          </div>
+        </div>
+        <model-viewer
+          id="interactive-model-viewer"
+          src="${escapeHtml(rawUrl)}"
+          alt="${escapeHtml(file.name)}"
+          camera-controls
+          auto-rotate
+          auto-rotate-delay="0"
+          rotation-per-second="18deg"
+          shadow-intensity="1"
+          shadow-softness="0.8"
+          exposure="1.05"
+          tone-mapping="neutral"
+          interaction-prompt="none"
+          touch-action="pan-y"
+        ></model-viewer>
+      </div>
+
+      <div class="model-controls-bar">
+        <div class="model-controls-group">
+          <button class="model-ctrl-btn is-active" id="mv-rotate-btn" type="button">自動旋轉</button>
+          <button class="model-ctrl-btn" id="mv-light-btn" type="button">燈光：標準</button>
+          <button class="model-ctrl-btn" id="mv-bg-btn" type="button">背景：深色</button>
+          <button class="model-ctrl-btn" id="mv-reset-btn" type="button">重設視角</button>
+          <button class="model-ctrl-btn" id="mv-fullscreen-btn" type="button">全螢幕</button>
+        </div>
+        <span class="model-hint">左鍵拖曳旋轉 · 滾輪縮放 · 右鍵平移</span>
+      </div>
+    </div>
+    ${pagerHtml}
+  `;
+
+  document.getElementById('open-models-list-btn')?.addEventListener('click', () => navigateTo('models'));
+  document.getElementById('copy-model-link-btn')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('已複製 3D 模型分享連結');
+    } catch {
+      showToast('複製失敗');
+    }
+  });
+
+  const card = document.getElementById('model-viewer-card');
+  const stage = document.getElementById('model-stage-wrap');
+  const overlay = document.getElementById('model-loading-overlay');
+  const loadingText = document.getElementById('model-loading-text');
+  const progressFill = document.getElementById('model-progress-fill');
+  const mv = document.getElementById('interactive-model-viewer');
+
+  ensureModelViewerLoaded()
+    .then(() => {
+      if (!mv) return;
+      mv.addEventListener('progress', (ev) => {
+        const pct = Math.round((ev.detail?.totalProgress || 0) * 100);
+        if (progressFill) progressFill.style.width = `${pct}%`;
+        if (loadingText) loadingText.textContent = pct >= 100 ? '正在建構 3D 場景…' : `載入 3D 模型中 ${pct}%`;
+      });
+      mv.addEventListener('load', () => {
+        if (progressFill) progressFill.style.width = '100%';
+        overlay?.classList.add('is-done');
+        setTimeout(() => { if (overlay) overlay.hidden = true; }, 260);
+      });
+      mv.addEventListener('error', () => {
+        if (loadingText) loadingText.textContent = '3D 模型載入失敗，請改用右上角下載檢視。';
+      });
+    })
+    .catch((err) => {
+      if (loadingText) loadingText.textContent = err.message || '無法載入 3D 檢視器元件';
+    });
+
+  // Auto-rotate toggle
+  const rotateBtn = document.getElementById('mv-rotate-btn');
+  rotateBtn?.addEventListener('click', () => {
+    const enabled = mv.hasAttribute('auto-rotate');
+    if (enabled) mv.removeAttribute('auto-rotate');
+    else mv.setAttribute('auto-rotate', '');
+    rotateBtn.classList.toggle('is-active', !enabled);
+  });
+
+  // Lighting preset cycler
+  const lightPresets = [
+    { label: '燈光：標準', exposure: '1.05', shadow: '1' },
+    { label: '燈光：明亮', exposure: '1.45', shadow: '0.6' },
+    { label: '燈光：戲劇', exposure: '0.82', shadow: '1.6' },
+  ];
+  let lightIdx = 0;
+  const lightBtn = document.getElementById('mv-light-btn');
+  lightBtn?.addEventListener('click', () => {
+    lightIdx = (lightIdx + 1) % lightPresets.length;
+    const p = lightPresets[lightIdx];
+    mv.setAttribute('exposure', p.exposure);
+    mv.setAttribute('shadow-intensity', p.shadow);
+    lightBtn.textContent = p.label;
+  });
+
+  // Backdrop cycler
+  const backdrops = [
+    { key: 'dark', label: '背景：深色' },
+    { key: 'light', label: '背景：淺色' },
+    { key: 'grid', label: '背景：網格' },
+  ];
+  let bgIdx = 0;
+  const bgBtn = document.getElementById('mv-bg-btn');
+  bgBtn?.addEventListener('click', () => {
+    bgIdx = (bgIdx + 1) % backdrops.length;
+    const b = backdrops[bgIdx];
+    stage.dataset.backdrop = b.key;
+    bgBtn.textContent = b.label;
+  });
+
+  // Reset camera
+  document.getElementById('mv-reset-btn')?.addEventListener('click', () => {
+    mv.cameraOrbit = 'auto auto auto';
+    mv.cameraTarget = 'auto auto auto';
+    mv.fieldOfView = 'auto';
+    if (typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
+  });
+
+  // Fullscreen toggle
+  const fsBtn = document.getElementById('mv-fullscreen-btn');
+  fsBtn?.addEventListener('click', () => {
+    const fs = card.classList.toggle('is-fullscreen');
+    fsBtn.textContent = fs ? '關閉全螢幕' : '全螢幕';
+    fsBtn.classList.toggle('is-active', fs);
+  });
+}
+
+function renderModelsGalleryView(selectedCategory = 'ALL') {
+  el.tocRail.hidden = true;
+  const models = getRepoModels();
+  const categories = new Map();
+  for (const m of models) {
+    const cat = getModelCategory(m.path);
+    categories.set(cat, (categories.get(cat) || 0) + 1);
+  }
+
+  const filtered =
+    selectedCategory === 'ALL'
+      ? models
+      : models.filter((m) => getModelCategory(m.path) === selectedCategory);
+
+  const pillsHtml = [
+    `<button class="filter-pill ${selectedCategory === 'ALL' ? 'is-active' : ''}" type="button" data-cat="ALL">全部 (${models.length})</button>`,
+    ...Array.from(categories.entries()).map(
+      ([cat, count]) =>
+        `<button class="filter-pill ${selectedCategory === cat ? 'is-active' : ''}" type="button" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)} (${count})</button>`
+    ),
+  ].join('');
+
+  const cardsHtml = filtered
+    .map(
+      (m) => `
+      <button class="model-grid-card" type="button" data-open-model="${escapeHtml(m.path)}">
+        <div>
+          <div class="model-card-top">
+            <span class="model-cube-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+            </span>
+            <span class="model-card-cat">${escapeHtml(getModelCategory(m.path))}</span>
+          </div>
+          <div class="model-card-title" style="margin-top:10px">${escapeHtml(humanizeModelName(m.path))}</div>
+          <div class="model-card-file" title="${escapeHtml(m.path)}">${escapeHtml(m.path.split('/').pop())}</div>
+        </div>
+        <div class="model-card-foot">
+          <span>${formatBytes(m.size)}</span>
+          <span class="model-card-cta">360° 預覽 →</span>
+        </div>
+      </button>
+    `
+    )
+    .join('');
+
+  el.contentArea.innerHTML = `
+    <div class="models-container">
+      <div class="page-header">
+        <h1>互動 3D 模型檢視庫</h1>
+        <p>共同步 <strong>${models.length}</strong> 個 PBR 3D 資產（<code>.glb</code>），點擊任一張卡片即可在瀏覽器內直接 360° 旋轉、縮放、切換燈光與展台背景。</p>
+      </div>
+      <div class="models-filter-bar">${pillsHtml}</div>
+      <div class="models-grid">${cardsHtml || '<div class="search-empty">此分類暫無模型</div>'}</div>
+    </div>
+  `;
+
+  el.contentArea.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => renderModelsGalleryView(btn.dataset.cat));
+  });
+  el.contentArea.querySelectorAll('[data-open-model]').forEach((btn) => {
+    btn.addEventListener('click', () => navigateTo('file', btn.dataset.openModel));
   });
 }
 
@@ -1308,8 +1706,10 @@ function updateSyncIndicators(syncing = false) {
 
 async function renderCurrentRoute({ force = false } = {}) {
   state.route = parseHashRoute();
+  syncSidebarTabToRoute(state.route);
   updateBreadcrumbs();
   renderDocsNav();
+  renderModelsNav();
   renderFilesNav();
   renderLoadingSkeleton();
 
@@ -1317,6 +1717,12 @@ async function renderCurrentRoute({ force = false } = {}) {
     if (state.route.kind === 'commits') {
       const commitsData = await fetchCommits(state.currentSha, force);
       renderCommitsView(commitsData);
+      return;
+    }
+
+    if (state.route.kind === 'models') {
+      renderModelsGalleryView('ALL');
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 
@@ -1541,11 +1947,14 @@ function bindEvents() {
       if (state.searchOpen) {
         closeSearchModal();
       } else {
-        const fsWrap = document.querySelector('.mermaid-wrap.is-fullscreen');
+        const fsWrap = document.querySelector('.mermaid-wrap.is-fullscreen, .model-viewer-card.is-fullscreen');
         if (fsWrap) {
           fsWrap.classList.remove('is-fullscreen');
-          const btn = fsWrap.querySelector('[data-zoom="expand"]');
-          if (btn) btn.textContent = '展開';
+          const btn = fsWrap.querySelector('[data-zoom="expand"], #mv-fullscreen-btn');
+          if (btn) {
+            btn.textContent = btn.id === 'mv-fullscreen-btn' ? '全螢幕' : '展開';
+            btn.classList.remove('is-active');
+          }
         }
       }
     }
@@ -1553,16 +1962,6 @@ function bindEvents() {
 
   window.addEventListener('hashchange', () => {
     if (!state.tree) return;
-    const nextRoute = parseHashRoute();
-    if (nextRoute.kind === 'commits') {
-      state.activeTab = 'commits';
-      document.querySelectorAll('.sidebar-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === 'commits'));
-    } else if (state.activeTab === 'commits') {
-      state.activeTab = nextRoute.kind === 'doc' ? 'docs' : 'files';
-      document.querySelectorAll('.sidebar-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === state.activeTab));
-      el.navDocs.hidden = state.activeTab !== 'docs';
-      el.navFiles.hidden = state.activeTab !== 'files';
-    }
     renderCurrentRoute();
   });
 

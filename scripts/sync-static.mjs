@@ -17,7 +17,8 @@ const BINARY_EXTENSIONS = new Set([
   'ttf', 'otf', 'woff', 'woff2', 'exe', 'dll', 'so', 'bin',
 ]);
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif']);
-const MAX_STATIC_FILE_BYTES = 10 * 1024 * 1024; // Skip >10MB binary assets for Pages bundle hygiene
+const MODEL_EXTENSIONS = new Set(['glb', 'gltf']);
+const MAX_STATIC_FILE_BYTES = 25 * 1024 * 1024; // Allow up to 25MB assets (covers all high-fidelity PBR .glb models)
 
 function parseCliArgs() {
   const args = process.argv.slice(2);
@@ -199,68 +200,81 @@ async function runSync(cfg, { token, ghBin }) {
   const fileIndex = {};
   let syncedCount = 0;
 
-  for (const blob of blobs) {
-    const ext = (blob.path.split('.').pop() || '').toLowerCase();
-    const isImage = IMAGE_EXTENSIONS.has(ext);
-    const isBinary = BINARY_EXTENSIONS.has(ext);
+  // Use 4-way concurrency for token fetches (faster sync for 40+ .glb models), sequential for local gh CLI
+  const concurrency = ghBin ? 1 : 4;
+  let cursor = 0;
 
-    if (blob.size > MAX_STATIC_FILE_BYTES) {
+  async function worker() {
+    while (cursor < blobs.length) {
+      const blob = blobs[cursor++];
+      const ext = (blob.path.split('.').pop() || '').toLowerCase();
+      const isImage = IMAGE_EXTENSIONS.has(ext);
+      const isModel = MODEL_EXTENSIONS.has(ext);
+      const isBinary = BINARY_EXTENSIONS.has(ext);
+
+      if (blob.size > MAX_STATIC_FILE_BYTES) {
+        fileIndex[blob.path] = {
+          path: blob.path,
+          name: blob.path.split('/').pop(),
+          sha: blob.sha,
+          size: blob.size,
+          ext,
+          isMarkdown: ext === 'md' || ext === 'markdown',
+          isImage,
+          isModel,
+          isBinary: true,
+          tooLarge: true,
+          lines: 0,
+          title: null,
+        };
+        continue;
+      }
+
+      const encodedPath = encodePathSegments(blob.path);
+      let buf;
+      if (blob.size === 0) {
+        buf = Buffer.alloc(0);
+      } else {
+        buf = await fetchRawBuffer(`${repoBase}/contents/${encodedPath}?ref=${encodeURIComponent(sha)}`, { token, ghBin });
+      }
+
+      const destPath = path.join(FILES_DIR, ...blob.path.split('/'));
+      fs.mkdirSync(path.dirname(destPath), { recursive: true });
+      fs.writeFileSync(destPath, buf);
+
+      const detectedBinary = isBinary || buf.subarray(0, 8000).includes(0);
+      const textContent = detectedBinary ? '' : buf.toString('utf8');
+      const lines = detectedBinary ? 0 : textContent.split(/\r?\n/).length;
+      let docTitle = null;
+      if (!detectedBinary && (ext === 'md' || ext === 'markdown')) {
+        const h1Match = textContent.match(/^\s*#\s+(.+)$/m);
+        if (h1Match) {
+          docTitle = h1Match[1]
+            .replace(/[*_`~]/g, '')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .trim();
+        }
+      }
+
       fileIndex[blob.path] = {
         path: blob.path,
         name: blob.path.split('/').pop(),
         sha: blob.sha,
-        size: blob.size,
+        size: buf.length,
         ext,
         isMarkdown: ext === 'md' || ext === 'markdown',
         isImage,
-        isBinary: true,
-        tooLarge: true,
-        lines: 0,
+        isModel,
+        isBinary: detectedBinary,
+        tooLarge: false,
+        lines,
+        title: docTitle,
       };
-      continue;
+      syncedCount++;
     }
-
-    const encodedPath = encodePathSegments(blob.path);
-    let buf;
-    if (blob.size === 0) {
-      buf = Buffer.alloc(0);
-    } else {
-      buf = await fetchRawBuffer(`${repoBase}/contents/${encodedPath}?ref=${encodeURIComponent(sha)}`, { token, ghBin });
-    }
-
-    const destPath = path.join(FILES_DIR, ...blob.path.split('/'));
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-    fs.writeFileSync(destPath, buf);
-
-    const detectedBinary = isBinary || buf.subarray(0, 8000).includes(0);
-    const textContent = detectedBinary ? '' : buf.toString('utf8');
-    const lines = detectedBinary ? 0 : textContent.split(/\r?\n/).length;
-    let docTitle = null;
-    if (!detectedBinary && (ext === 'md' || ext === 'markdown')) {
-      const h1Match = textContent.match(/^\s*#\s+(.+)$/m);
-      if (h1Match) {
-        docTitle = h1Match[1]
-          .replace(/[*_`~]/g, '')
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-          .trim();
-      }
-    }
-
-    fileIndex[blob.path] = {
-      path: blob.path,
-      name: blob.path.split('/').pop(),
-      sha: blob.sha,
-      size: buf.length,
-      ext,
-      isMarkdown: ext === 'md' || ext === 'markdown',
-      isImage,
-      isBinary: detectedBinary,
-      tooLarge: false,
-      lines,
-      title: docTitle,
-    };
-    syncedCount++;
   }
+
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
   // Attach extracted H1 titles to docs list for instant Chinese sidebar navigation
   const enrichedDocs = docs.map((d) => ({
